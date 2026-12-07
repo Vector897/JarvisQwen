@@ -1,12 +1,12 @@
 # JarvisQwen — The Autopilot Control Plane for Knowledge Work, on Qwen Cloud
 
-> **Track: Autopilot Agent** · Global AI Hackathon (Qwen Cloud) · [中文文档 →](README.zh.md)
+[![tests](https://github.com/Vector897/JarvisQwen/actions/workflows/tests.yml/badge.svg)](https://github.com/Vector897/JarvisQwen/actions/workflows/tests.yml) · [中文文档 →](README.zh.md)
 
 ![JarvisQwen Demo](./JQ.gif)
 
 Most of knowledge work follows one loop: **watch sources → triage what matters → process it deeply → deliver a briefing → learn from feedback.** Researchers run it over papers. Analysts run it over competitor moves. Legal teams run it over regulations. Security teams run it over CVE advisories. Everyone runs it by hand, every day, forever.
 
-**JarvisQwen turns that loop into an autonomous, production-grade autopilot** on the Qwen model family — with a cost-aware three-tier router (`$0 rules → qwen3.6-flash → qwen3.7-max`) so every token is spent on the *cheapest model that can do the job*, and with the operational guarantees that let you leave it running unattended: hard budget cutoffs, crash-safe checkpoints, circuit breakers, PII redaction, human-in-the-loop approvals, and a full audit trail.
+**JarvisQwen turns that loop into an autonomous autopilot** on the Qwen model family — with a cost-aware three-tier router (`$0 rules → qwen3.6-flash → qwen3.7-max`) so every token is spent on the *cheapest model that can do the job*, and with the operational guarantees that let you leave it running unattended: hard budget cutoffs, crash-safe checkpoints, circuit breakers, PII redaction, human-in-the-loop approvals, and a full audit trail.
 
 This build ships the deepest vertical of that pattern: **research literature** — the workflow with the most brutal volume (arXiv alone: 500+ papers/day) and the most expensive naive automation ($10+/day if a frontier model reads everything).
 
@@ -16,6 +16,14 @@ Every morning, a briefing of what actually matters is waiting.
 It remembers what you cared about, and gets better at deciding for you.
 Cost: ~$0.30/day — 30× cheaper than the naive design.
 ```
+
+## At a glance
+
+| | |
+|---|---|
+| **Problem** | An agent that runs every day on a paid API can overspend, repeat paid work after a crash, and leave no record of what it did. |
+| **Approach** | Every model call goes through one function: redact, cache, check the budget, pick the cheapest model that can do the job, log the call. Every pipeline step saves a checkpoint. |
+| **Evidence** | Unit tests for key handling, redaction, circuit breaker, backoff, budget and checkpoint resume in [`server/tests/`](server/tests/), run in CI · demo GIF above · cost table below uses published Qwen prices |
 
 ## One pattern, many jobs
 
@@ -159,6 +167,19 @@ cd server
 .venv/bin/python -m pytest          # routing / redaction / breaker / checkpoint / budget
 .venv/bin/python tests/smoke_e2e.py # boot → login → task → pipeline → audit
 ```
+
+The unit tests run on every push in GitHub Actions; they need no API key.
+
+## Limitations
+
+- Only the research-literature workflow is implemented. The other rows in *One pattern, many jobs* are templates, not shipped features.
+- The ~$0.30/day figure is an estimate for one topic at published prices, not a long-term measured average.
+- Single-user mode on SQLite. It has not been tested with multiple users or under heavy load.
+- The hosted demo is offline. Run it locally; with no API key it runs in dry-run mode at zero cost.
+
+## Hackathon submission notes
+
+Built for the Global AI Hackathon (Qwen Cloud), Autopilot Agent track.
 
 ## License
 
