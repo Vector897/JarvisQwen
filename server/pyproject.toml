@@ -1,7 +1,7 @@
 [project]
-name = "aaos-server"
+name = "jarvisqwen-server"
 version = "0.1.0"
-description = "AAOS - AI Agent Operating System: control plane for cloud LLM agents"
+description = "JarvisQwen server: control plane for long-running LLM agents on Qwen Cloud"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115",
