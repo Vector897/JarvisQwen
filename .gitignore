@@ -42,3 +42,4 @@ Thumbs.db
 !web/public/*.png
 !web/public/*.svg
 !web/public/*.jpg
+.claude/
