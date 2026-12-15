@@ -1,6 +1,6 @@
 """Task templates: fill-in-the-blank ready-to-use for common monitoring scenarios, lowering the barrier to creating tasks in natural language.
 
-The template wording targets the general pattern of "knowledge-work monitoring"; the current connectors are arXiv/Semantic Scholar
+The template wording targets the general pattern of "knowledge-work monitoring"; the current connector is arXiv
 (covering disciplines such as CS/physics/math/finance/biology/engineering), and other information sources extend along the same graph structure.
 
 Display strings (name/description/field label/placeholder) are bilingual: the API localizes them per request language via

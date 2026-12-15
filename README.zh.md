@@ -13,8 +13,8 @@
 - 🔁 **7×24 无人值守**:订阅关键词后自动轮询 arXiv → 去重 → 初筛(flash)→ 下载归档 → 深度总结(max)→ 晨间简报,你的笔记本可以关机
 - 💰 **成本控制**:三级模型路由(规则层 $0 / flash 初筛 / max 精读)+ 语义缓存 + 置信度级联 + 日预算硬熔断 + 按 Qwen 官方价目表逐笔精确记账,单主题日成本约 **$0.30**(朴素全前沿方案的 1/30)
 - 🔌 **BYOK**:粘贴 Qwen Cloud API Key 即可运行(自动格式修正、厂商识别、实时探活、Fernet 加密存储);兼容其他厂商与任意 OpenAI 兼容端点
-- 🧯 **弹性容错**:检查点断点续跑(崩溃不重复付费)、指数退避 + 断路器 + 模型 fallback 链(max→plus→flash)、僵尸任务看门狗
-- 🔒 **安全**:出境 PII 三层脱敏网关(正则/熵/NER,占位符替换回程还原)、提示注入隔离、append-only 审计日志
+- 🧯 **弹性容错**:检查点断点续跑(崩溃不重复付费)、指数退避 + 断路器 + 模型 fallback 链(max→plus、flash→plus)、僵尸任务看门狗
+- 🔒 **安全**:出境 PII 脱敏网关(正则/熵;装了可选的 Presidio 时再加 NER,占位符替换回程还原)、提示注入隔离、append-only 审计日志
 - ✅ **人类在环**:高危操作进审批队列,批准后从检查点无缝继续
 - 🧠 **记忆系统**:情节记忆 → 夜间低峰整合为语义记忆;你标记"重要/忽略"的反馈回流优化后续初筛
 - 📱 **随处可用**:响应式 PWA 控制台(React Flow 流水线视图,可点节点跳转产出物 + 结果中来源可点链接 + 一键导出报告 Markdown/PDF/HTML + 预算仪表盘 + 审批 + 审计),中英双语,深色模式
@@ -25,7 +25,7 @@
 
 ```bash
 cd server
-python -m venv .venv && .venv/bin/pip install -e ".[dev]" litellm
+python -m venv .venv && .venv/bin/pip install -e ".[dev]"
 .venv/bin/uvicorn app.main:app --reload   # http://localhost:8000
 
 cd web
@@ -53,6 +53,13 @@ cd server
 .venv/bin/python -m pytest          # 路由/脱敏/断路器/检查点/预算 单测
 .venv/bin/python tests/smoke_e2e.py # 全链路冒烟
 ```
+
+## 局限
+
+- 只实现了科研文献这一条流程。英文 README 里 *One pattern, many jobs* 表中的其他行是模板，不是已上线的功能。
+- 约 $0.30/天 是按单个主题和公开价格估算的，不是长期实测平均值。
+- 单用户模式，数据库是 SQLite，没有在多用户或高负载下测试过。
+- 在线演示已下线。请在本地运行；不配 Key 时以 dry-run 模式零费用运行。
 
 ## 许可证
 

@@ -31,7 +31,7 @@ The pipeline is a template, not a hard-code. Same engine, different connector + 
 
 | Vertical | Watch | Triage | Deep-process | Brief |
 |---|---|---|---|---|
-| **Research literature** *(shipped)* | arXiv / Semantic Scholar | relevance vs. your research profile | per-paper summary vs. YOUR work | morning digest |
+| **Research literature** *(shipped)* | arXiv | relevance vs. your research profile | per-paper summary vs. YOUR work | morning digest |
 | Patent watch | patent office feeds | relevance to your claims | infringement/novelty analysis | weekly landscape |
 | Competitor intel | changelogs, pricing pages, press | material-change detection | impact analysis | Monday briefing |
 | Regulatory tracking | gazettes, agency feeds | applicability screening | compliance-gap summary | alert + digest |
@@ -66,18 +66,18 @@ What makes these viable isn't the prompts — it's the **shared infrastructure**
 - **Per-step checkpoints + artifacts**: every pipeline step snapshots state and emits a verifiable artifact (search list, archive manifest, summary draft). Crash → resume from the last checkpoint; **paid tokens are never spent twice**.
 - **Suspend / resume semantics**: tasks waiting on external events release their resources; timers and events wake them.
 - **Zombie watchdog + leases**: hung tasks are reclaimed and re-queued automatically; nothing silently occupies the queue.
-- **Live pipeline DAG with ETA**: every task renders as a color-coded React Flow graph; ETA is estimated from historical per-step medians and corrected as the run progresses.
+- **Live pipeline DAG with ETA**: every task renders as a color-coded React Flow graph; ETA is estimated from a moving average of past step durations and corrected as the run progresses.
 - **HITL interrupts**: destructive/outbound steps pause into an approval inbox and resume from checkpoint after sign-off — the pipeline doesn't restart, it *continues*.
 
 ### 💰 Cost governance you can bet a credit card on
 
 - **Single egress choke point** ([`llm.py`](server/app/core/router/llm.py)): every LLM call in the system passes `redact → semantic cache → budget guard → tier router → resilient call → audit` — in that order, no exceptions, by construction.
 - **Exact metering** at official Qwen prices ([`policy.py`](server/app/core/router/policy.py)) — the budget breaker (alert at 80%, hard trip at 100%) is only as good as its meter.
-- **Resilience chain**: exponential backoff with jitter → per-provider circuit breakers → model fallback (`max → plus → flash`). Retry storms are structurally impossible.
+- **Resilience chain**: exponential backoff with jitter → per-provider circuit breakers → model fallback (`max → plus`, `flash → plus`). Retry storms are structurally impossible.
 
 ### 🔒 Security as a pipeline stage, not an afterthought
 
-- **Three-layer egress redaction** (regex → entropy → NER): PII and credentials become placeholders before leaving the box, restored on return; highest sensitivity blocks egress outright.
+- **Egress redaction** (regex → entropy, plus NER when the optional Presidio package is installed): PII and credentials become placeholders before leaving the box, restored on return; highest sensitivity blocks egress outright.
 - **Prompt-injection isolation**: external content is wrapped as "material, not instructions"; outputs scanned for exfiltration patterns.
 - **RBAC + ownership-filtered retrieval**: unauthorized content is filtered *before* it can enter a model context.
 - **Append-only audit**: model, tokens, cost, and I/O digests per call — every conclusion traceable to the exact call that produced it.
@@ -108,7 +108,7 @@ flowchart TB
         MAX["qwen3.7-max<br/>deep summaries · reviews<br/>$2.50/MTok"]
     end
 
-    ARXIV["Source connectors<br/>arXiv / Semantic Scholar (shipped)<br/>patents / feeds / advisories (template)"]
+    ARXIV["Source connectors<br/>arXiv (shipped)<br/>patents / feeds / advisories (template)"]
 
     B -- HTTPS --> GW
     GW --> SCHED --> ENGINE --> LLM
@@ -138,7 +138,7 @@ flowchart TB
 ```bash
 # backend
 cd server
-python -m venv .venv && .venv/bin/pip install -e ".[dev]" litellm
+python -m venv .venv && .venv/bin/pip install -e ".[dev]"
 .venv/bin/uvicorn app.main:app --reload        # http://localhost:8000
 
 # frontend (second terminal)
