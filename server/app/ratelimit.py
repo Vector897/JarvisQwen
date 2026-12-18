@@ -1,4 +1,4 @@
-"""Inbound HTTP rate limiting: fixed-window counting per client IP, protecting the
+"""Inbound HTTP rate limiting: fixed-window counting keyed by client address, protecting the
 always-on control-plane box from being overwhelmed by public scanning / request floods.
 Pure ASGI middleware (does not wrap responses), so it does not affect the long-lived
 SSE connection of /api/events.
@@ -24,7 +24,9 @@ _WINDOW = 60.0  # seconds; fixed-window length
 
 
 def _client_ip(scope: Scope) -> str:
-    # The backend is only exposed via the web layer (Next rewrites) reverse proxy, so the real client IP is in X-Forwarded-For.
+    # Key: first X-Forwarded-For entry, else the TCP peer. The Next.js /api rewrite does not add
+    # X-Forwarded-For (it only passes on a client-supplied one), so behind it all requests normally
+    # share the web container's address, i.e. one instance-wide counter.
     for name, value in scope.get("headers") or []:
         if name == b"x-forwarded-for":
             return value.decode("latin-1").split(",")[0].strip()

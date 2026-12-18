@@ -40,7 +40,7 @@ npm install && npm run dev                # http://localhost:3000
 curl -fsSL https://raw.githubusercontent.com/Vector897/JarvisQwen/main/install.sh | bash
 ```
 
-浏览器打开 `http://<ECS IP>`(同时也监听 `:3000`)→ 点 **Quick Try** 免登录进入控制台(单机单用户模式)→ 设置页粘贴 DASHSCOPE_API_KEY → 订阅页添加研究关键词。安全组放行 TCP **22、80、3000**(80 端口给出更干净的 URL,还能穿过部分封 `:3000` 出站的网络,如某些校园网):后端 8000 仅绑本机回环、不对公网暴露,且默认开启入站 IP 限流(每 IP 240 次/分钟,可用 `AAOS_RATELIMIT_RPM` 调整)。所有状态在 `./data` 目录,迁移 = 拷贝 + compose up。
+浏览器打开 `http://<ECS IP>`(同时也监听 `:3000`)→ 点 **Quick Try** 免登录进入控制台(单机单用户模式)→ 设置页粘贴 DASHSCOPE_API_KEY → 订阅页添加研究关键词。安全组放行 TCP **22、80、3000**(80 端口给出更干净的 URL,还能穿过部分封 `:3000` 出站的网络,如某些校园网):后端 8000 仅绑本机回环、不对公网暴露,且默认开启入站 IP 限流(默认 240 次/分钟,可用 `AAOS_RATELIMIT_RPM` 调整;按 `X-Forwarded-For` 的第一个地址计数,而 Next 的 `/api` 反代不会添加这个头,所以实际上是整个实例共用一个计数;客户端自己带的 `X-Forwarded-For` 会被原样采信)。所有状态在 `./data` 目录,迁移 = 拷贝 + compose up。
 
 ## 架构
 

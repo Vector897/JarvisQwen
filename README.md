@@ -81,7 +81,7 @@ What makes these viable isn't the prompts — it's the **shared infrastructure**
 - **Prompt-injection isolation**: external content is wrapped as "material, not instructions"; outputs scanned for exfiltration patterns.
 - **RBAC + ownership-filtered retrieval**: unauthorized content is filtered *before* it can enter a model context.
 - **Append-only audit**: model, tokens, cost, and I/O digests per call — every conclusion traceable to the exact call that produced it.
-- **Hardened public exposure**: an optional access code (`AAOS_ACCESS_CODE`) gates every `/api` call so a public demo can't be used to burn your API budget — share it as a one-click magic link (`/?k=<code>`); inbound rate limiting (pure-ASGI middleware, `AAOS_RATELIMIT_RPM`, default 240/min) shields the always-on VM from request floods; and the backend API port is bound to `127.0.0.1` only — never published to the public internet — so the sole public attack surface is the web tier that proxies `/api`.
+- **Hardened public exposure**: an optional access code (`AAOS_ACCESS_CODE`) gates every `/api` call so a public demo can't be used to burn your API budget — share it as a one-click magic link (`/?k=<code>`); inbound rate limiting (pure-ASGI middleware, `AAOS_RATELIMIT_RPM`, default 240/min) shields the always-on VM from request floods — the counter is keyed by the first `X-Forwarded-For` address, and the Next.js `/api` proxy does not add that header, so in practice all requests share one instance-wide counter (a client-supplied `X-Forwarded-For` is trusted as-is); and the backend API port is bound to `127.0.0.1` only — never published to the public internet — so the sole public attack surface is the web tier that proxies `/api`.
 
 ## Architecture
 
@@ -154,7 +154,7 @@ With no API key configured the system runs in **dry-run mode**: the full pipelin
 curl -fsSL https://raw.githubusercontent.com/Vector897/JarvisQwen/main/install.sh | bash
 ```
 
-Open `http://<ECS-IP>` (also served on `:3000`) and click **Quick Try** to enter the console (no login — single-user local mode), add your key, add a subscription. Done — your first briefing arrives tomorrow morning. Expose TCP **22, 80 and 3000** in the security group (port 80 gives a clean URL that also passes restrictive egress firewalls, e.g. some campus networks that block `:3000`): the backend (8000) is loopback-only and inbound per-IP rate limiting is on by default. All state lives in `./data`; migrating hosts is copy-and-compose-up.
+Open `http://<ECS-IP>` (also served on `:3000`) and click **Quick Try** to enter the console (no login — single-user local mode), add your key, add a subscription. Done — your first briefing arrives tomorrow morning. Expose TCP **22, 80 and 3000** in the security group (port 80 gives a clean URL that also passes restrictive egress firewalls, e.g. some campus networks that block `:3000`): the backend (8000) is loopback-only and inbound rate limiting (one instance-wide counter, see above) is on by default. All state lives in `./data`; migrating hosts is copy-and-compose-up.
 
 ## Console
 
